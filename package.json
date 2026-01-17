@@ -1,0 +1,24 @@
+{
+  "name": "@smoke-trees/scheduler",
+  "version": "1.0.0",
+  "description": "A simple scheduler",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "/dist"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "prepare": "tsc"
+  },
+  "author": "SmokeTrees",
+  "license": "ISC",
+  "dependencies": {
+    "@smoke-trees/postgres-backend": "^4.0.1",
+    "@smoke-trees/smoke-context": "^1.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
