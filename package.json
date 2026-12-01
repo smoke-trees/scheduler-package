@@ -5,20 +5,30 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "/dist"
+    "dist",
+    "!dist/*.tsbuildinfo"
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
     "prepare": "tsc"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smoke-trees/scheduler-package.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "SmokeTrees",
   "license": "ISC",
-  "dependencies": {
+  "peerDependencies": {
     "@smoke-trees/postgres-backend": "^4.0.1",
     "@smoke-trees/smoke-context": "^1.6.0"
   },
   "devDependencies": {
+    "@smoke-trees/postgres-backend": "^4.0.1",
+    "@smoke-trees/smoke-context": "^1.6.0",
     "typescript": "^5.9.3"
   }
 }

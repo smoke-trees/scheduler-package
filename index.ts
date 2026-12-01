@@ -31,31 +31,38 @@ class Scheduler implements SchedulerInterface {
 
   nextStep(taskId: string): void {
     const task = this.tasks[taskId]
+    if (!task) {
+      log.warn("Task not found", "Scheduler/nextStep", { taskId })
+      return
+    }
     try {
-      if (task.maxTries && task.taskCount !== 0) {
-        if (task.taskCount > task.maxTries) {
-          log.error("Task reached max tries", "Scheduler/nextStep", task.context)
-          this.destroy(taskId)
-          return
-        }
+      if (task.maxTries && task.taskCount >= task.maxTries) {
+        log.warn("Task reached max tries", "Scheduler/nextStep", task.context)
+        this.destroy(taskId)
+        return
       }
-      ContextProvider.setContext(task.context, task.context?.traceId)
-      this.tasks[taskId].taskCount = task.taskCount + 1
-      clearTimeout(this.tasks[taskId].task)
-      this.tasks[taskId].task = setTimeout(
-        task.func.bind(this),
-        task.stepArr[Math.min(task.taskCount, task.stepArr.length - 1)] * 1000
-      )
-      log.debug("Task was added to the scheduler", "Scheduler/nextStep", this.tasks[taskId].context)
+      // setContext throws on an undefined store (task registered outside a request context)
+      if (task.context) {
+        ContextProvider.setContext(task.context, task.context.traceId)
+      }
+      task.taskCount = task.taskCount + 1
+      clearTimeout(task.task)
+      task.task = setTimeout(task.func.bind(this), task.stepArr[Math.min(task.taskCount, task.stepArr.length - 1)] * 1000)
+      log.debug("Task was added to the scheduler", "Scheduler/nextStep", task.context)
     } catch (error) {
-      log.error("Error in rescheduling the task", "Scheduler/nextStep", this.tasks[taskId].context, (error as Error).stack)
+      log.error("Error in rescheduling the task", "Scheduler/nextStep", error, task.context)
     }
   }
 
   register(taskId: string, func: () => void, arr?: number[], step = 1, maxTries?: number): void {
-    if (!arr) {
+    if (!arr || arr.length === 0) {
       arr = [60]
     }
+    if (this.tasks[taskId]) {
+      // Re-registering would otherwise orphan the old timer, which could never be cleared
+      this.destroy(taskId)
+    }
+    const context = ContextProvider.getContext()
     try {
       this.tasks[taskId] = {
         task: setInterval(func, arr[0] * 1000),
@@ -63,12 +70,12 @@ class Scheduler implements SchedulerInterface {
         taskId: taskId,
         stepArr: arr,
         func,
-        context: ContextProvider.getContext(),
+        context,
         maxTries,
       }
-      log.debug("Task was registered", "Scheduler/register")
+      log.debug("Task was registered", "Scheduler/register", context)
     } catch (e) {
-      log.error("Error while registering task", "Scheduler/register", this.tasks[taskId].context, e)
+      log.error("Error while registering task", "Scheduler/register", e, context)
     }
   }
 
