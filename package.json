@@ -23,8 +23,8 @@
   "author": "SmokeTrees",
   "license": "ISC",
   "peerDependencies": {
-    "@smoke-trees/postgres-backend": "^4.0.1",
-    "@smoke-trees/smoke-context": "^1.6.0"
+    "@smoke-trees/postgres-backend": ">=1.0.0",
+    "@smoke-trees/smoke-context": ">=1.5.0"
   },
   "devDependencies": {
     "@smoke-trees/postgres-backend": "^4.0.1",
